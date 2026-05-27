@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ANB — Royal & Elite Banking</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Cormorant+Garamond:wght@300;400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --imperial: #002366;
+    --imperial-light: #003a9e;
+    --imperial-dark: #001540;
+    --gold: #D4AF37;
+    --gold-light: #f0d060;
+    --gold-pale: #f5e9a0;
+    --platinum: #e5e4e2;
+    --white: #FFFFFF;
+    --cream: #faf8f2;
+    --slate: #8a9bb5;
+    --danger: #c0392b;
+    --success: #1a7a4a;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--cream);
+    color: var(--imperial-dark);
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--imperial-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    background: rgba(0,20,60,0.98);
+    border-bottom: 1px solid rgba(212,175,55,0.3);
+    padding: 0 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 70px;
+    transform: translateZ(0);
+    will-change: transform;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none;
+  }
+  .nav-logo {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 900;
+    color: var(--imperial-dark);
+    box-shadow: 0 0 15px rgba(212,175,55,0.4);
+  }
+  .nav-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px; font-weight: 700;
+    color: var(--platinum);
+    letter-spacing: 1px;
+  }
+  .nav-subtitle { font-size: 9px; color: var(--slate); letter-spacing: 2px; text-transform: uppercase; }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    position: relative; padding-bottom: 4px;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--imperial-dark) !important;
+    padding: 8px 20px !important;
+    border-radius: 2px;
+    font-weight: 600 !important;
+  }
+  .nav-cta::after { display: none !important; }
+
+  /* ── HERO ── */
+  #home {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--imperial-dark) 0%, var(--imperial) 50%, #003a9e 100%);
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 60px;
+    align-items: stretch;
+    position: relative; overflow: hidden;
+    padding: 70px 60px 0 60px;
+  }
+  @media (max-width: 900px) {
+    #home {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding: 90px 28px 48px;
+    }
+    .hero-anime-container { order: 2; height: 420px !important; }
+    .hero-content { order: 1; }
+  }
+  .hero-bg-pattern {
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(212,175,55,0.03) 40px, rgba(212,175,55,0.03) 41px),
+      repeating-linear-gradient(-45deg, transparent, transparent 40px, rgba(212,175,55,0.03) 40px, rgba(212,175,55,0.03) 41px);
+  }
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: orbPulse 6s ease-in-out infinite alternate;
+  }
+  .hero-orb-1 { width: 400px; height: 400px; background: rgba(212,175,55,0.12); top: -100px; right: -100px; }
+  .hero-orb-2 { width: 300px; height: 300px; background: rgba(0,58,158,0.4); bottom: -50px; left: -50px; animation-delay: 2s; }
+  @keyframes orbPulse { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.2) rotate(15deg); } }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: left;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+    padding: 40px 0;
+    min-height: 420px;
+    animation: heroFadeIn 1.2s ease forwards;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+  }
+  @keyframes heroFadeIn { from { opacity:0; transform: translateY(30px); } to { opacity:1; transform: translateY(0); } }
+
+  .hero-badge {
+    display: inline-block;
+    border: 1px solid rgba(212,175,55,0.5);
+    color: var(--gold);
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    padding: 6px 18px; margin-bottom: 28px;
+    background: rgba(212,175,55,0.08);
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 3.2vw, 44px);
+    font-weight: 900; color: var(--white);
+    line-height: 1.15; margin-bottom: 12px;
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+  }
+  .hero-title span { color: var(--gold); }
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: rgba(255,255,255,0.65);
+    font-weight: 300; font-style: italic;
+    margin-bottom: 40px; letter-spacing: 0.5px;
+  }
+  .hero-stats {
+    display: flex; gap: 48px; justify-content: flex-start; flex-wrap: wrap; margin-bottom: 48px;
+  }
+  .hero-stat { text-align: left; }
+  .hero-stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 700; color: var(--gold);
+    display: block;
+  }
+  .hero-stat-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--slate); }
+  .hero-btns { display: flex; gap: 16px; justify-content: flex-start; flex-wrap: wrap; }
+  .btn-royal {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--imperial-dark);
+    border: none; padding: 14px 36px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; text-decoration: none; display: inline-block;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(212,175,55,0.35);
+    animation: ctaPulse 2.5s ease-in-out infinite;
+  }
+  .btn-royal:hover { transform: translateY(-3px); box-shadow: 0 10px 36px rgba(212,175,55,0.65); animation: none; }
+  .btn-outline {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 14px 36px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; text-decoration: none; display: inline-block;
+    transition: all 0.3s;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── HERO ROBOT CONTAINER ── */
+  .hero-anime-container {
+    position: relative; z-index: 2;
+    width: 100%; height: 100%;
+    min-height: 600px;
+    display: flex; align-items: stretch; justify-content: center;
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+    contain: layout paint;
+  }
+  .hero-anime-container spline-viewer {
+    width: 100%; height: 100%;
+    min-height: 600px;
+    background: transparent;
+    display: block;
+  }
+  .spline-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(212,175,55,0.3); font-size: 13px; letter-spacing: 2px;
+  }
+
+  /* ── PERFORMANCE: disable hover & transitions while scrolling ── */
+  body.is-scrolling .loan-card,
+  body.is-scrolling .loan-apply,
+  body.is-scrolling .btn-royal,
+  body.is-scrolling .btn-outline,
+  body.is-scrolling .doc-item,
+  body.is-scrolling .predictor-card,
+  body.is-scrolling .simulator-panel {
+    transition: none !important;
+    pointer-events: none;
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 100px 40px; }
+  .section-label {
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 48px); font-weight: 700;
+    color: var(--imperial-dark); margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .section-desc {
+    font-size: 14px; color: var(--slate); line-height: 1.8; max-width: 560px;
+  }
+  .section-header { margin-bottom: 60px; }
+
+  /* ── AI PREDICTOR ── */
+  #ai-eligibility {
+    background: linear-gradient(180deg, var(--imperial-dark) 0%, #001f50 100%);
+    color: var(--white);
+  }
+  #ai-eligibility .section-title { color: var(--white); }
+  #ai-eligibility .section-desc { color: var(--slate); }
+
+  .predictor-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+    max-width: 1100px; margin: 0 auto;
+  }
+  @media (max-width: 768px) { .predictor-grid { grid-template-columns: 1fr; } }
+
+  .predictor-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(212,175,55,0.2);
+    padding: 36px;
+    position: relative;
+  }
+  .predictor-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; color: var(--gold); margin-bottom: 28px;
+  }
+  .input-group { margin-bottom: 20px; }
+  .input-group label {
+    display: block; font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--slate); margin-bottom: 8px;
+  }
+  .input-group input[type="range"] {
+    width: 100%; -webkit-appearance: none;
+    appearance: none;
+    height: 3px; background: rgba(212,175,55,0.2); border-radius: 2px; outline: none;
+  }
+  .input-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px;
+    background: var(--gold); border-radius: 50%; cursor: pointer;
+    box-shadow: 0 0 8px rgba(212,175,55,0.5);
+  }
+  .range-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--slate); margin-top: 4px;
+  }
+  .range-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; color: var(--gold-light); font-weight: 700;
+  }
+
+  /* GAUGE */
+  .gauge-wrap { text-align: center; position: relative; }
+  .gauge-container {
+    position: relative; width: 220px; height: 130px; margin: 0 auto 20px;
+    overflow: hidden;
+  }
+  /* ── SPEEDOMETER GAUGE ── */
+  .gauge-wrap { text-align: center; position: relative; }
+  .speedo-canvas-wrap {
+    position: relative; width: 280px; height: 160px;
+    margin: 0 auto 12px;
+  }
+  #speedoCanvas { width: 280px; height: 160px; }
+  .speedo-odometer {
+    display: inline-flex; align-items: baseline; gap: 4px;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    padding: 6px 18px; margin: 4px 0 8px;
+    box-shadow: 0 0 14px rgba(212,175,55,0.25), inset 0 0 12px rgba(0,0,0,0.4);
+  }
+  .speedo-digits {
+    font-family: 'Courier New', monospace;
+    font-size: 44px; font-weight: 900; color: var(--gold);
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(212,175,55,0.7);
+    transition: all 0.3s;
+  }
+  .speedo-unit { font-size: 18px; color: var(--slate); font-family: 'Montserrat', sans-serif; }
+  .gauge-label {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--slate);
+    margin-bottom: 4px;
+  }
+  .approval-status {
+    font-size: 13px; font-weight: 600; letter-spacing: 1px;
+    padding: 8px 24px; display: inline-block; margin: 10px 0;
+    text-transform: uppercase;
+  }
+  .roadmap {
+    background: rgba(212,175,55,0.08);
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px; margin-top: 12px;
+  }
+  .roadmap p { font-size: 12px; color: rgba(255,255,255,0.75); line-height: 1.7; }
+  .roadmap strong { color: var(--gold); }
+
+  /* ── LOAN CARDS ── */
+  #home-section { background: var(--cream); }
+  .loans-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px; max-width: 1100px; margin: 0 auto;
+  }
+  .loan-card {
+    background: var(--white);
+    border: 1px solid rgba(0,35,102,0.08);
+    padding: 32px;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    position: relative; overflow: hidden;
+    cursor: pointer;
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+  }
+  .loan-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+  .loan-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,35,102,0.12); }
+  .loan-card:hover::before { transform: translateX(100%); }
+  .loan-card.premium {
+    background: linear-gradient(160deg, var(--imperial-dark), var(--imperial));
+    border: 1px solid var(--gold);
+    animation: premiumGlow 3s ease-in-out infinite alternate;
+  }
+  @keyframes premiumGlow {
+    from { box-shadow: 0 4px 20px rgba(212,175,55,0.2); }
+    to { box-shadow: 0 8px 40px rgba(212,175,55,0.5); }
+  }
+  .loan-icon {
+    width: 52px; height: 52px;
+    background: rgba(0,35,102,0.06);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; margin-bottom: 20px;
+  }
+  .loan-card.premium .loan-icon { background: rgba(212,175,55,0.15); }
+  .premium-badge {
+    position: absolute; top: 16px; right: 16px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--imperial-dark);
+    font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase;
+    font-weight: 700; padding: 4px 10px;
+  }
+  .loan-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700;
+    color: var(--imperial-dark); margin-bottom: 8px;
+  }
+  .loan-card.premium h3 { color: var(--white); }
+  .loan-rate {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 700; color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .loan-rate-label { font-size: 10px; letter-spacing: 2px; color: var(--slate); text-transform: uppercase; }
+  .loan-features { list-style: none; margin: 16px 0; }
+  .loan-features li {
+    font-size: 12px; color: var(--slate); padding: 5px 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .loan-card.premium .loan-features li { color: rgba(255,255,255,0.6); }
+  .loan-features li::before { content: '◆'; font-size: 6px; color: var(--gold); }
+  .loan-apply {
+    width: 100%; padding: 12px;
+    background: transparent;
+    border: 1px solid var(--imperial);
+    color: var(--imperial);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; transition: all 0.3s; margin-top: 20px;
+  }
+  .loan-card.premium .loan-apply { border-color: var(--gold); color: var(--gold); }
+  .loan-apply:hover {
+    background: var(--imperial); color: var(--white);
+    box-shadow: 0 0 18px rgba(0,35,102,0.4);
+    transform: translateY(-1px);
+  }
+  .loan-card.premium .loan-apply:hover {
+    background: var(--gold); color: var(--imperial-dark);
+    box-shadow: 0 0 22px rgba(212,175,55,0.6);
+  }
+  @keyframes ctaPulse {
+    0%,100% { box-shadow: 0 4px 20px rgba(212,175,55,0.35); }
+    50% { box-shadow: 0 6px 32px rgba(212,175,55,0.7); }
+  }
+
+  /* ── EXPENSE TRACKER ── */
+  #expense-analytics { background: var(--white); }
+  .expense-layout {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+    max-width: 1100px; margin: 0 auto; align-items: start;
+  }
+  @media (max-width: 768px) { .expense-layout { grid-template-columns: 1fr; } }
+  .expense-logger h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; color: var(--imperial); margin-bottom: 24px;
+  }
+  .expense-form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .expense-form-row input, .expense-form-row select {
+    flex: 1; min-width: 120px;
+    padding: 10px 14px;
+    border: 1px solid rgba(0,35,102,0.15);
+    font-family: 'Montserrat', sans-serif; font-size: 12px;
+    outline: none; background: var(--cream);
+    color: var(--imperial-dark);
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .expense-form-row input:focus, .expense-form-row select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212,175,55,0.15);
+  }
+  /* ── EXPENSE TABS ── */
+  .expense-tabs {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 0;
+  }
+  .exp-tab {
+    padding: 6px 14px; font-size: 10px; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    border: 1px solid rgba(0,35,102,0.2);
+    background: transparent; color: var(--slate);
+    cursor: pointer; font-family: 'Montserrat', sans-serif;
+    transition: all 0.25s;
+  }
+  .exp-tab:hover { border-color: var(--imperial); color: var(--imperial); }
+  .exp-tab.active {
+    background: var(--imperial); color: var(--white);
+    border-color: var(--imperial);
+    box-shadow: 0 2px 10px rgba(0,35,102,0.25);
+  }
+  .expense-list { margin-top: 12px; max-height: 220px; overflow-y: auto; }
+  .expense-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px; margin-bottom: 6px;
+    background: var(--cream); font-size: 12px;
+    border-left: 3px solid var(--imperial);
+    animation: slideIn 0.3s ease;
+  }
+  .expense-item.warning { border-left-color: var(--danger); background: #fff5f5; }
+  @keyframes slideIn { from { opacity:0; transform: translateX(-10px); } to { opacity:1; transform: translateX(0); } }
+  .expense-amount { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--imperial); }
+  .expense-item.warning .expense-amount { color: var(--danger); }
+  .ai-warning {
+    background: #fff0f0; border: 1px solid var(--danger);
+    padding: 14px 18px; margin-top: 16px; font-size: 12px;
+    color: var(--danger); line-height: 1.7; display: none;
+    animation: slideIn 0.3s ease;
+  }
+  .chart-wrap { position: relative; height: 300px; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ── CARD HOVER GLOW ── */
+  .loan-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0,35,102,0.14), 0 0 0 1px rgba(212,175,55,0.2);
+  }
+  .predictor-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(212,175,55,0.2);
+    padding: 36px;
+    position: relative;
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+    transition: box-shadow 0.3s;
+  }
+  .predictor-card:hover { box-shadow: 0 8px 24px rgba(0,35,102,0.2); }
+
+  /* ── SCENARIO SIMULATOR ── */
+  #scenario-simulator {
+    background: linear-gradient(180deg, #f0eee6 0%, var(--cream) 100%);
+  }
+  .simulator-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+    max-width: 1100px; margin: 0 auto;
+  }
+  @media (max-width: 768px) { .simulator-grid { grid-template-columns: 1fr; } }
+  .simulator-panel {
+    background: var(--white);
+    border: 1px solid rgba(0,35,102,0.1);
+    padding: 40px;
+  }
+  .simulator-panel h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; color: var(--imperial); margin-bottom: 28px;
+  }
+  .sim-input-group { margin-bottom: 24px; }
+  .sim-input-group label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--slate); display: block; margin-bottom: 8px;
+  }
+  .sim-input-group input[type="range"] {
+    width: 100%; -webkit-appearance: none;
+    appearance: none;
+    height: 3px; background: rgba(0,35,102,0.1); outline: none;
+  }
+  .sim-input-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--imperial); border-radius: 50%; cursor: pointer;
+    border: 3px solid var(--white); box-shadow: 0 0 6px rgba(0,35,102,0.3);
+  }
+  .sim-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; font-weight: 700; color: var(--imperial);
+  }
+  .emi-result-panel {
+    background: var(--imperial);
+    padding: 32px; color: var(--white); text-align: center;
+  }
+  .emi-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--slate); margin-bottom: 8px; }
+  .emi-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px; font-weight: 900; color: var(--gold);
+    transition: all 0.5s; margin-bottom: 4px;
+  }
+  .emi-breakdown { font-size: 12px; color: var(--slate); margin-bottom: 24px; }
+  .prob-bar-wrap { margin-top: 20px; }
+  .prob-bar-bg {
+    height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;
+  }
+  .prob-bar-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 4px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+  .prob-percent {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 700; color: var(--gold-light);
+    margin-top: 12px;
+  }
+
+  /* ── DOCUMENT VAULT ── */
+  #document-vault {
+    background: var(--imperial-dark);
+    color: var(--white);
+  }
+  #document-vault .section-title { color: var(--white); }
+  #document-vault .section-desc { color: var(--slate); }
+  .vault-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px; max-width: 1000px; margin: 0 auto;
+  }
+  .doc-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(212,175,55,0.15);
+    padding: 24px; display: flex; flex-direction: column;
+    align-items: flex-start; gap: 12px;
+    transition: border-color 0.25s, background 0.25s; cursor: pointer;
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+  }
+  .doc-item:hover { border-color: var(--gold); background: rgba(212,175,55,0.06); }
+  .doc-status {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; background: rgba(255,255,255,0.08);
+    transition: all 0.5s;
+  }
+  .doc-status.scanning { animation: scanPulse 0.5s ease-in-out infinite alternate; }
+  .doc-status.success { background: rgba(26,122,74,0.3); }
+  .doc-status.fail { background: rgba(192,57,43,0.3); }
+  @keyframes scanPulse {
+    from { box-shadow: 0 0 4px rgba(212,175,55,0.3); }
+    to { box-shadow: 0 0 16px rgba(212,175,55,0.8); }
+  }
+  .doc-name { font-size: 13px; font-weight: 500; }
+  .doc-scan-bar {
+    width: 100%; height: 2px; background: rgba(255,255,255,0.1); border-radius: 1px; overflow: hidden;
+  }
+  .doc-scan-fill {
+    height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transition: width 1.5s ease-in-out;
+  }
+  .doc-result { font-size: 11px; color: var(--slate); }
+
+  /* ── CHATBOT ── */
+  .chatbot-toggle {
+    position: fixed; bottom: 32px; right: 32px; z-index: 900;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border: none; cursor: pointer; font-size: 26px;
+    box-shadow: 0 4px 24px rgba(212,175,55,0.5);
+    transition: all 0.3s;
+    display: flex; align-items: center; justify-content: center;
+    animation: botBounce 2s ease-in-out infinite;
+  }
+  @keyframes botBounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .chatbot-toggle:hover { animation: none; transform: scale(1.1); }
+  .chatbot-window {
+    position: fixed; bottom: 108px; right: 32px; z-index: 900;
+    width: 340px; background: var(--white);
+    box-shadow: 0 16px 60px rgba(0,35,102,0.2);
+    display: none; flex-direction: column;
+    border: 1px solid rgba(0,35,102,0.1);
+    overflow: hidden;
+    animation: chatSlide 0.3s ease;
+  }
+  .chatbot-window.open { display: flex; }
+  @keyframes chatSlide { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+  .chat-header {
+    background: var(--imperial);
+    padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+  }
+  .chat-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .chat-name { font-size: 13px; font-weight: 600; color: var(--white); }
+  .chat-status { font-size: 10px; color: rgba(255,255,255,0.5); }
+  .chat-close {
+    margin-left: auto; background: none; border: none;
+    color: rgba(255,255,255,0.5); cursor: pointer; font-size: 18px;
+    transition: color 0.2s;
+  }
+  .chat-close:hover { color: var(--white); }
+  .chat-messages {
+    height: 280px; overflow-y: auto; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .chat-msg {
+    max-width: 85%; font-size: 12px; line-height: 1.6; padding: 10px 14px;
+    animation: msgFade 0.3s ease;
+  }
+  @keyframes msgFade { from { opacity:0; transform: translateY(5px); } to { opacity:1; transform: translateY(0); } }
+  .chat-msg.bot {
+    background: var(--cream); color: var(--imperial-dark); align-self: flex-start;
+    border-radius: 0 8px 8px 8px;
+    border-left: 3px solid var(--gold);
+  }
+  .chat-msg.user {
+    background: var(--imperial); color: var(--white); align-self: flex-end;
+    border-radius: 8px 0 8px 8px;
+  }
+  .chat-quick-btns { padding: 8px 16px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .chat-quick-btn {
+    font-size: 10px; border: 1px solid rgba(0,35,102,0.2);
+    background: none; cursor: pointer; padding: 4px 10px; color: var(--imperial);
+    transition: all 0.2s; font-family: 'Montserrat', sans-serif;
+  }
+  .chat-quick-btn:hover { background: var(--imperial); color: var(--white); }
+  .chat-input-row {
+    display: flex; border-top: 1px solid rgba(0,35,102,0.08); padding: 12px 16px; gap: 8px;
+  }
+  .chat-input {
+    flex: 1; border: 1px solid rgba(0,35,102,0.15);
+    padding: 8px 12px; font-family: 'Montserrat', sans-serif; font-size: 12px;
+    outline: none; background: var(--cream);
+  }
+  .chat-send {
+    background: var(--imperial); color: var(--white); border: none;
+    padding: 8px 16px; cursor: pointer; font-size: 14px; transition: background 0.2s;
+  }
+  .chat-send:hover { background: var(--imperial-light); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--imperial-dark);
+    color: rgba(255,255,255,0.5);
+    padding: 60px 40px 30px;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; font-weight: 900; color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .footer-tagline {
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 14px; color: var(--slate); margin-bottom: 32px;
+  }
+  .footer-links { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; margin-bottom: 40px; }
+  .footer-links a { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--slate); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--gold); }
+  .footer-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 0 0 24px; }
+  .footer-copy { font-size: 11px; color: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="nav-brand" href="#home">
+    <div class="nav-logo">A</div>
+    <div>
+      <div class="nav-title">Apex National Bank</div>
+      <div class="nav-subtitle">Royal & Elite Banking</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#ai-eligibility">Eligibility Check</a></li>
+    <li><a href="#expense-analytics">Expense Analytics</a></li>
+    <li><a href="#document-vault">Document Vault</a></li>
+    <li><a href="#member-portal" class="nav-cta">Elite Dashboard</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-bg-pattern"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">✦ Exclusive Private Banking Since 1947 ✦</div>
+    <h1 class="hero-title">Banking That Understands<br><span>Your Ambitions</span></h1>
+    <p class="hero-subtitle">AI-Powered. Royally Crafted. Decisively Intelligent.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="hero-stat-value" id="counter-members">0</span><span class="hero-stat-label">Elite Members</span></div>
+      <div class="hero-stat"><span class="hero-stat-value" id="counter-loans">0</span><span class="hero-stat-label">Loans Sanctioned</span></div>
+      <div class="hero-stat"><span class="hero-stat-value" id="counter-approval">0%</span><span class="hero-stat-label">AI Accuracy</span></div>
+    </div>
+    <div class="hero-btns">
+      <a href="#ai-eligibility" class="btn-royal">Check Loan Eligibility</a>
+      <a href="#home-section" class="btn-outline">Explore Loans</a>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: Spline 3D Robot — lazy loaded via IntersectionObserver -->
+  <div class="hero-anime-container" id="splineContainer">
+    <div class="spline-placeholder" id="splinePlaceholder">⏳ Loading 3D Scene…</div>
+  </div>
+</section>
+
+<!-- LOAN CARDS -->
+<section id="home-section" style="background:var(--cream);">
+  <div class="section-header">
+    <div class="section-label">✦ Financial Products</div>
+    <h2 class="section-title">Curated Loan Portfolio</h2>
+    <p class="section-desc">Premium financial instruments tailored to your lifestyle and aspirations.</p>
+  </div>
+  <div class="loans-grid">
+    <div class="loan-card premium">
+      <div class="premium-badge">⭐ Premium Access</div>
+      <div class="loan-icon">💎</div>
+      <h3>Personal Loan</h3>
+      <div class="loan-rate">8.50%</div>
+      <div class="loan-rate-label">p.a. onwards</div>
+      <ul class="loan-features">
+        <li>Up to ₹50 Lakhs instantly</li>
+        <li>Zero collateral required</li>
+        <li>24-hour disbursement</li>
+        <li>Flexible tenure 12–60 months</li>
+      </ul>
+      <button class="loan-apply" onclick="document.getElementById('document-vault').scrollIntoView({behavior:'smooth'})">Apply Now →</button>
+    </div>
+    <div class="loan-card">
+      <div class="loan-icon">🏠</div>
+      <h3>Home Loan</h3>
+      <div class="loan-rate">7.20%</div>
+      <div class="loan-rate-label">p.a. onwards</div>
+      <ul class="loan-features">
+        <li>Up to ₹5 Crore</li>
+        <li>30-year repayment tenure</li>
+        <li>Tax benefits under 80C</li>
+      </ul>
+      <button class="loan-apply" onclick="document.getElementById('document-vault').scrollIntoView({behavior:'smooth'})">Apply Now →</button>
+    </div>
+    <div class="loan-card">
+      <div class="loan-icon">🚗</div>
+      <h3>Vehicle Loan</h3>
+      <div class="loan-rate">7.85%</div>
+      <div class="loan-rate-label">p.a. onwards</div>
+      <ul class="loan-features">
+        <li>Up to 100% on-road funding</li>
+        <li>New & pre-owned vehicles</li>
+        <li>Quick approval in 2 hours</li>
+      </ul>
+      <button class="loan-apply" onclick="document.getElementById('document-vault').scrollIntoView({behavior:'smooth'})">Apply Now →</button>
+    </div>
+    <div class="loan-card">
+      <div class="loan-icon">🎓</div>
+      <h3>Education Loan</h3>
+      <div class="loan-rate">6.85%</div>
+      <div class="loan-rate-label">p.a. onwards</div>
+      <ul class="loan-features">
+        <li>Up to ₹1.5 Crore abroad</li>
+        <li>Moratorium during study</li>
+        <li>Interest subsidy options</li>
+      </ul>
+      <button class="loan-apply" onclick="document.getElementById('document-vault').scrollIntoView({behavior:'smooth'})">Apply Now →</button>
+    </div>
+    <div class="loan-card">
+      <div class="loan-icon">🥇</div>
+      <h3>Gold Loan</h3>
+      <div class="loan-rate">9.50%</div>
+      <div class="loan-rate-label">p.a. onwards</div>
+      <ul class="loan-features">
+        <li>Up to 75% LTV ratio</li>
+        <li>Disbursement in 30 mins</li>
+        <li>No income proof required</li>
+      </ul>
+      <button class="loan-apply" onclick="document.getElementById('document-vault').scrollIntoView({behavior:'smooth'})">Apply Now →</button>
+    </div>
+    <div class="loan-card">
+      <div class="loan-icon">🏢</div>
+      <h3>Business Loan</h3>
+      <div class="loan-rate">10.25%</div>
+      <div class="loan-rate-label">p.a. onwards</div>
+      <ul class="loan-features">
+        <li>Up to ₹2 Crore unsecured</li>
+        <li>Overdraft facility available</li>
+        <li>Collateral-free options</li>
+      </ul>
+      <button class="loan-apply" onclick="document.getElementById('document-vault').scrollIntoView({behavior:'smooth'})">Apply Now →</button>
+    </div>
+  </div>
+</section>
+
+<!-- AI ELIGIBILITY -->
+<section id="ai-eligibility">
+  <div class="section-header">
+    <div class="section-label">✦ ML-Based Approval Predictor</div>
+    <h2 class="section-title">AI Loan Eligibility Engine</h2>
+    <p class="section-desc">Our Random Forest model with 94.2% accuracy analyses 12 risk parameters to predict your approval probability in real-time.</p>
+  </div>
+  <div class="predictor-grid">
+    <div class="predictor-card">
+      <h3>📊 Input Your Financial Profile</h3>
+      <div class="input-group">
+        <label>Monthly Income</label>
+        <div class="range-value">₹<span id="income-val">75,000</span></div>
+        <input type="range" id="income" min="10000" max="500000" value="75000" step="5000" oninput="updatePredictor()"/>
+        <div class="range-labels"><span>₹10K</span><span>₹5L</span></div>
+      </div>
+      <div class="input-group">
+        <label>Existing EMI Obligations</label>
+        <div class="range-value">₹<span id="emi-val">15,000</span></div>
+        <input type="range" id="existing-emi" min="0" max="150000" value="15000" step="1000" oninput="updatePredictor()"/>
+        <div class="range-labels"><span>₹0</span><span>₹1.5L</span></div>
+      </div>
+      <div class="input-group">
+        <label>Credit Score (CIBIL)</label>
+        <div class="range-value"><span id="credit-val">720</span></div>
+        <input type="range" id="credit-score" min="300" max="900" value="720" step="5" oninput="updatePredictor()"/>
+        <div class="range-labels"><span>300</span><span>900</span></div>
+      </div>
+      <div class="input-group">
+        <label>Employment Tenure (Years)</label>
+        <div class="range-value"><span id="tenure-val">4</span> Yrs</div>
+        <input type="range" id="emp-tenure" min="0" max="30" value="4" step="1" oninput="updatePredictor()"/>
+        <div class="range-labels"><span>0</span><span>30</span></div>
+      </div>
+      <div class="input-group">
+        <label>Requested Loan Amount</label>
+        <div class="range-value">₹<span id="loan-amt-val">5,00,000</span></div>
+        <input type="range" id="loan-amount-pred" min="50000" max="5000000" value="500000" step="50000" oninput="updatePredictor()"/>
+        <div class="range-labels"><span>₹50K</span><span>₹50L</span></div>
+      </div>
+    </div>
+    <div class="predictor-card">
+      <h3>🤖 AI Prediction Output</h3>
+      <div class="gauge-wrap">
+        <div class="speedo-canvas-wrap">
+          <canvas id="speedoCanvas" width="280" height="160"></canvas>
+        </div>
+        <div class="speedo-odometer">
+          <span class="speedo-digits" id="gauge-percent">72</span>
+          <span class="speedo-unit">%</span>
+        </div>
+        <div class="gauge-label">Approval Probability</div>
+        <div class="approval-status" id="approval-status"></div>
+        <div class="roadmap" id="ai-roadmap">
+          <p><strong>🤖 AI Insight:</strong> <span id="roadmap-text">Analysing your profile…</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPENSE TRACKER -->
+<section id="expense-analytics">
+  <div class="section-header">
+    <div class="section-label">✦ Loan-Aware Intelligence</div>
+    <h2 class="section-title">Neural Expense Tracker</h2>
+    <p class="section-desc">Log your expenses. Our AI monitors patterns and flags spending behaviours that may impact your loan eligibility.</p>
+  </div>
+  <div class="expense-layout">
+    <div class="expense-logger">
+      <h3>Add Expense</h3>
+      <div class="expense-form-row">
+        <input type="text" id="exp-name" placeholder="Description" />
+        <input type="number" id="exp-amount" placeholder="Amount ₹" />
+      </div>
+      <div class="expense-form-row">
+        <select id="exp-category">
+          <option value="essential">Essential</option>
+          <option value="luxury">Luxury</option>
+          <option value="emi">EMI / Debt</option>
+          <option value="food">Food</option>
+          <option value="entertainment">Entertainment</option>
+          <option value="travel">Travel</option>
+        </select>
+        <button class="btn-royal" style="padding:10px 24px;font-size:11px;" onclick="addExpense()">Add →</button>
+      </div>
+      <div class="ai-warning" id="ai-expense-warning"></div>
+      <div class="expense-tabs" id="expense-tabs">
+        <button class="exp-tab active" onclick="filterExpenses('all')">All Expenses</button>
+        <button class="exp-tab" onclick="filterExpenses('essential')">Essential</button>
+        <button class="exp-tab" onclick="filterExpenses('luxury')">Luxury</button>
+        <button class="exp-tab" onclick="filterExpenses('emi')">EMI/Debt</button>
+        <button class="exp-tab" onclick="filterExpenses('food')">Food</button>
+        <button class="exp-tab" onclick="filterExpenses('entertainment')">Entertainment</button>
+        <button class="exp-tab" onclick="filterExpenses('travel')">Travel</button>
+      </div>
+      <div class="expense-list" id="expense-list"></div>
+    </div>
+    <div>
+      <div class="chart-wrap">
+        <canvas id="expenseChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCENARIO SIMULATOR -->
+<section id="scenario-simulator">
+  <div class="section-header">
+    <div class="section-label">✦ What-If Analysis Engine</div>
+    <h2 class="section-title">Advanced Scenario Simulator</h2>
+    <p class="section-desc">Adjust parameters with the sliders and watch the AI re-compute your EMI and approval odds in real-time.</p>
+  </div>
+  <div class="simulator-grid">
+    <div class="simulator-panel">
+      <h3>⚙️ Simulation Parameters</h3>
+      <div class="sim-input-group">
+        <label>Loan Amount</label>
+        <div class="sim-value">₹<span id="sim-loan-val">10,00,000</span></div>
+        <input type="range" id="sim-loan" min="100000" max="10000000" value="1000000" step="50000" oninput="updateSimulator()"/>
+      </div>
+      <div class="sim-input-group">
+        <label>Interest Rate (% p.a.)</label>
+        <div class="sim-value"><span id="sim-rate-val">8.50</span>%</div>
+        <input type="range" id="sim-rate" min="6" max="20" value="8.5" step="0.1" oninput="updateSimulator()"/>
+      </div>
+      <div class="sim-input-group">
+        <label>Tenure (Months)</label>
+        <div class="sim-value"><span id="sim-tenure-val">60</span> mo</div>
+        <input type="range" id="sim-tenure" min="12" max="360" value="60" step="6" oninput="updateSimulator()"/>
+      </div>
+      <div class="sim-input-group">
+        <label>Your Monthly Income</label>
+        <div class="sim-value">₹<span id="sim-income-val">75,000</span></div>
+        <input type="range" id="sim-income" min="10000" max="500000" value="75000" step="5000" oninput="updateSimulator()"/>
+      </div>
+    </div>
+    <div>
+      <div class="emi-result-panel">
+        <div class="emi-label">Monthly EMI</div>
+        <div class="emi-amount" id="sim-emi">₹20,517</div>
+        <div class="emi-breakdown" id="sim-breakdown">₹10L @ 8.5% for 60 months</div>
+        <div style="margin-top:24px; padding-top:24px; border-top:1px solid rgba(255,255,255,0.08);">
+          <div class="emi-label">AI Approval Probability</div>
+          <div class="prob-percent" id="sim-prob">74%</div>
+          <div class="prob-bar-wrap">
+            <div class="prob-bar-bg">
+              <div class="prob-bar-fill" id="sim-bar" style="width:74%;"></div>
+            </div>
+          </div>
+          <div id="sim-advice" style="font-size:11px;color:var(--slate);margin-top:16px;line-height:1.7;"></div>
+        </div>
+        <div style="margin-top:24px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);">
+          <div class="emi-label">Total Interest Payable</div>
+          <div style="font-family:'Playfair Display',serif;font-size:24px;color:var(--gold-pale);font-weight:700;" id="sim-interest">₹2,31,020</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOCUMENT VAULT -->
+<section id="document-vault">
+  <div class="section-header">
+    <div class="section-label">✦ Digital Vault System</div>
+    <h2 class="section-title">Document Pre-Verification</h2>
+    <p class="section-desc">Upload your documents for instant AI compliance scanning. Our system validates authenticity and completeness in seconds.</p>
+  </div>
+  <div class="vault-grid">
+    <!-- items injected by JS -->
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Apex National Bank</div>
+  <div class="footer-tagline">Where Wealth Meets Wisdom</div>
+  <div class="footer-links">
+    <a href="#">About ANB</a>
+    <a href="#">Careers</a>
+    <a href="#">Investor Relations</a>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Grievance</a>
+    <a href="#">IFSC Lookup</a>
+  </div>
+  <div class="footer-divider"></div>
+  <p class="footer-copy">© 2025 Apex National Bank Ltd. IRDAI Reg. No. ANB-2024. All rights reserved. This is a prototype banking portal.</p>
+</footer>
+
+<!-- CHATBOT -->
+<button class="chatbot-toggle" id="chatToggle" onclick="toggleChat()">💬</button>
+<div class="chatbot-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-avatar">🤖</div>
+    <div>
+      <div class="chat-name">ANB Hinata</div>
+      <div class="chat-status">● AI Banking Assistant</div>
+    </div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg bot">Vanakkam! 🙏 I'm Hinata, your AI banking assistant at ANB. Ask me about interest rates, eligibility, loan products, or anything banking!</div>
+  </div>
+  <div class="chat-quick-btns">
+    <button class="chat-quick-btn" onclick="chatSend('Interest rate')">Interest Rates</button>
+    <button class="chat-quick-btn" onclick="chatSend('Eligibility criteria')">Eligibility</button>
+    <button class="chat-quick-btn" onclick="chatSend('Documents required')">Documents</button>
+    <button class="chat-quick-btn" onclick="chatSend('EMI calculator')">EMI Calc</button>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInput" placeholder="Ask me anything…" onkeypress="if(event.key==='Enter')chatSend()"/>
+    <button class="chat-send" onclick="chatSend()">➤</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  ANB CORE JS — all exported for unit testing
+// ═══════════════════════════════════════════════
+
+/* ── UTILITY ── */
+function formatINR(n) {
+  if (n >= 10000000) return (n/10000000).toFixed(2) + ' Cr';
+  if (n >= 100000) return (n/100000).toFixed(2) + ' L';
+  if (n >= 1000) return (n/1000).toFixed(0) + 'K';
+  return n.toLocaleString('en-IN');
+}
+
+/* ── ML PREDICTOR ── */
+function computeApprovalProbability(income, existingEmi, creditScore, empTenure, loanAmount) {
+  // Simulated Random Forest feature weights
+  const dti = (existingEmi / income); // debt-to-income ratio
+  const foir = ((existingEmi + calculateEMI(loanAmount, 8.5, 60)) / income);
+
+  let score = 0;
+
+  // Credit Score (35% weight)
+  if (creditScore >= 800) score += 35;
+  else if (creditScore >= 750) score += 30;
+  else if (creditScore >= 700) score += 22;
+  else if (creditScore >= 650) score += 14;
+  else if (creditScore >= 600) score += 7;
+  else score += 0;
+
+  // FOIR (25% weight)
+  if (foir <= 0.30) score += 25;
+  else if (foir <= 0.40) score += 20;
+  else if (foir <= 0.50) score += 12;
+  else if (foir <= 0.60) score += 5;
+  else score += 0;
+
+  // Income (20% weight)
+  if (income >= 150000) score += 20;
+  else if (income >= 75000) score += 16;
+  else if (income >= 40000) score += 10;
+  else if (income >= 20000) score += 5;
+  else score += 2;
+
+  // Employment tenure (15% weight)
+  if (empTenure >= 10) score += 15;
+  else if (empTenure >= 5) score += 12;
+  else if (empTenure >= 3) score += 8;
+  else if (empTenure >= 1) score += 4;
+  else score += 0;
+
+  // Loan-to-income (5% weight)
+  const lti = loanAmount / (income * 12);
+  if (lti <= 2) score += 5;
+  else if (lti <= 4) score += 3;
+  else if (lti <= 6) score += 1;
+
+  return Math.min(98, Math.max(3, score));
+}
+
+function getApprovalStatus(prob) {
+  if (prob >= 80) return { label: '✅ Highly Likely', color: '#1a7a4a', bg: 'rgba(26,122,74,0.15)' };
+  if (prob >= 60) return { label: '🟡 Likely', color: '#c07f00', bg: 'rgba(192,127,0,0.12)' };
+  if (prob >= 40) return { label: '⚠️ Marginal', color: '#e07b39', bg: 'rgba(224,123,57,0.12)' };
+  return { label: '🔴 Low Probability', color: '#c0392b', bg: 'rgba(192,57,43,0.12)' };
+}
+
+function getAIRoadmap(prob, income, existingEmi, creditScore, loanAmount) {
+  const foir = (existingEmi / income);
+  const suggestions = [];
+  if (creditScore < 750) suggestions.push(`Improving your CIBIL score from ${creditScore} to 750+ will boost probability to ~${Math.min(98, prob+12)}%`);
+  if (foir > 0.35) suggestions.push(`Reducing monthly obligations by ₹${Math.round((foir-0.3)*income/1000)*1000} will lower your FOIR below 30%, adding ~8% probability`);
+  if (loanAmount > income * 30) suggestions.push('Reducing the loan amount by 20% significantly improves the debt-to-income ratio');
+  if (suggestions.length === 0) suggestions.push(`Your profile is strong. Maintaining your credit score and stable income will keep approval odds at ${prob}%+`);
+  return '💡 AI Suggestion: ' + suggestions[0];
+}
+
+/* ── EMI CALCULATOR ── */
+function calculateEMI(principal, annualRate, months) {
+  if (annualRate === 0) return principal / months;
+  const r = annualRate / 100 / 12;
+  return Math.round(principal * r * Math.pow(1+r, months) / (Math.pow(1+r, months) - 1));
+}
+
+function calculateTotalInterest(principal, annualRate, months) {
+  const emi = calculateEMI(principal, annualRate, months);
+  return (emi * months) - principal;
+}
+
+/* ── EXPENSE CLASSIFIER ── */
+function classifyExpenseRisk(category, amount, monthlyIncome) {
+  const luxuryThreshold = 20000;
+  const highEmiRatio = 0.15;
+  if (category === 'luxury' && amount >= luxuryThreshold) {
+    return { risk: 'high', msg: `⚠️ Caution: Your luxury spending (₹${amount.toLocaleString('en-IN')}) is flagged by AI as a risk factor for Home Loan eligibility. Luxury spend above ₹20,000/month can reduce approval odds by up to 12%.` };
+  }
+  if (category === 'emi' && amount > monthlyIncome * highEmiRatio) {
+    return { risk: 'medium', msg: `⚠️ AI Alert: EMI obligation of ₹${amount.toLocaleString('en-IN')} increases your FOIR. Consider consolidating debts before applying.` };
+  }
+  if (category === 'entertainment' && amount > 15000) {
+    return { risk: 'medium', msg: `📊 AI Insight: Entertainment expenses of ₹${amount.toLocaleString('en-IN')} suggest discretionary spending patterns that may raise underwriter concerns.` };
+  }
+  return { risk: 'low', msg: null };
+}
+
+/* ── CHATBOT ENGINE ── */
+function getChatResponse(query) {
+  const q = query.toLowerCase();
+
+  if (q.includes('interest') || q.includes('rate')) {
+    return `📊 <b>Current ANB Interest Rates:</b><br>
+    • Personal Loan: 8.50% – 12.00% p.a.<br>
+    • Home Loan: 7.20% – 9.50% p.a.<br>
+    • Vehicle Loan: 7.85% – 10.50% p.a.<br>
+    • Education Loan: 6.85% – 9.00% p.a.<br>
+    Rates updated: December 2024. <a href="#" style="color:var(--gold)">Check personalised rate →</a>`;
+  }
+  if (q.includes('eligib') || q.includes('qualify') || q.includes('approve')) {
+    return `🤖 Use our <a href="#ai-eligibility" style="color:var(--gold)">AI Eligibility Engine</a> for an instant prediction!<br><br>Key criteria: CIBIL ≥ 650, FOIR ≤ 50%, stable employment ≥ 1 year, and income ≥ ₹20,000/month.`;
+  }
+  if (q.includes('document') || q.includes('kyc') || q.includes('required')) {
+    return `📁 <b>Documents Required:</b><br>
+    • ID Proof: Aadhaar / PAN / Passport<br>
+    • Address Proof: Utility bill / Rent Agreement<br>
+    • Income Proof: 3-month salary slips + Form 16<br>
+    • Bank Statements: 6 months<br>
+    Visit our <a href="#document-vault" style="color:var(--gold)">Document Vault</a> to pre-verify.`;
+  }
+  if (q.includes('emi') || q.includes('calculator') || q.includes('repay')) {
+    return `🧮 Use our <a href="#scenario-simulator" style="color:var(--gold)">Scenario Simulator</a> for real-time EMI computation!<br><br>Quick formula: EMI = P×r×(1+r)ⁿ / [(1+r)ⁿ-1] where r = monthly rate, n = months.`;
+  }
+  if (q.includes('cibil') || q.includes('credit score')) {
+    return `📈 <b>CIBIL Score Tips:</b><br>
+    • 750–900: Excellent — best rates<br>
+    • 700–749: Good — standard approval<br>
+    • 650–699: Fair — may need higher rate<br>
+    • <650: Improve before applying<br><br>
+    Pay EMIs on time and keep credit utilisation below 30%.`;
+  }
+  if (q.includes('hello') || q.includes('hi') || q.includes('namaste')) {
+    return `🙏 Namaste! Welcome to ANB. How can I assist you today? You can ask me about loan products, interest rates, eligibility, or required documents.`;
+  }
+  return `I understand you're asking about "<em>${query}</em>". For personalised assistance, please call our 24/7 helpline <b>1800-ANB-BANK</b> or visit your nearest ANB branch. Is there anything specific I can help with?`;
+}
+
+// ═════════════════════════════════════
+//  DOM INTERACTIONS
+// ═════════════════════════════════════
+
+/* ── COUNTER ANIMATION ── */
+function animateCounter(el, target, suffix, duration) {
+  let start = 0;
+  const step = target / (duration / 16);
+  const timer = setInterval(() => {
+    start = Math.min(start + step, target);
+    el.textContent = Math.floor(start).toLocaleString('en-IN') + suffix;
+    if (start >= target) clearInterval(timer);
+  }, 16);
+}
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    animateCounter(document.getElementById('counter-members'), 125000, '+', 2000);
+    animateCounter(document.getElementById('counter-loans'), 48000, '+', 2200);
+    animateCounter(document.getElementById('counter-approval'), 94, '%', 1800);
+  }, 600);
+});
+
+/* ── SPEEDOMETER ENGINE ── */
+let speedoTarget = 72;
+let speedoCurrent = 0;
+let speedoRAF;
+
+function drawSpeedometer(value) {
+  const canvas = document.getElementById('speedoCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = 280, H = 160;
+  const cx = W / 2, cy = H - 10;
+  const R = 130;
+  ctx.clearRect(0, 0, W, H);
+
+  // Background arc
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, Math.PI, 2 * Math.PI);
+  ctx.lineWidth = 22;
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.stroke();
+
+  // Coloured zones
+  const zones = [
+    { from: 0, to: 30, color: '#c0392b' },
+    { from: 30, to: 55, color: '#e07b39' },
+    { from: 55, to: 75, color: '#f1c40f' },
+    { from: 75, to: 100, color: '#27ae60' },
+  ];
+  zones.forEach(z => {
+    const startAngle = Math.PI + (z.from / 100) * Math.PI;
+    const endAngle   = Math.PI + (z.to   / 100) * Math.PI;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, startAngle, endAngle);
+    ctx.lineWidth = 22;
+    ctx.strokeStyle = z.color;
+    ctx.globalAlpha = 0.35;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
+  // Active fill arc
+  const fillEnd = Math.PI + (value / 100) * Math.PI;
+  const fillColor = value >= 75 ? '#27ae60' : value >= 55 ? '#f1c40f' : value >= 30 ? '#e07b39' : '#c0392b';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, Math.PI, fillEnd);
+  ctx.lineWidth = 22;
+  ctx.strokeStyle = fillColor;
+  ctx.shadowColor = fillColor;
+  ctx.shadowBlur = 12;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Tick marks
+  for (let i = 0; i <= 10; i++) {
+    const angle = Math.PI + (i / 10) * Math.PI;
+    const isMajor = i % 2 === 0;
+    const inner = R - (isMajor ? 34 : 28);
+    const outer = R - 24;
+    ctx.beginPath();
+    ctx.moveTo(cx + inner * Math.cos(angle), cy + inner * Math.sin(angle));
+    ctx.lineTo(cx + outer * Math.cos(angle), cy + outer * Math.sin(angle));
+    ctx.lineWidth = isMajor ? 2 : 1;
+    ctx.strokeStyle = isMajor ? 'rgba(212,175,55,0.8)' : 'rgba(255,255,255,0.3)';
+    ctx.stroke();
+    if (isMajor) {
+      const labelR = R - 48;
+      const lx = cx + labelR * Math.cos(angle);
+      const ly = cy + labelR * Math.sin(angle);
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.font = '9px Montserrat, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(i * 10, lx, ly);
+    }
+  }
+
+  // Needle
+  const needleAngle = Math.PI + (value / 100) * Math.PI;
+  const needleLen = R - 28;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + needleLen * Math.cos(needleAngle), cy + needleLen * Math.sin(needleAngle));
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#ffffff';
+  ctx.shadowColor = '#ffffff';
+  ctx.shadowBlur = 8;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Center hub
+  ctx.beginPath();
+  ctx.arc(cx, cy, 8, 0, 2 * Math.PI);
+  ctx.fillStyle = '#D4AF37';
+  ctx.shadowColor = '#D4AF37';
+  ctx.shadowBlur = 10;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+function animateSpeedometer(target) {
+  cancelAnimationFrame(speedoRAF);
+  const start = speedoCurrent;
+  const diff = target - start;
+  const duration = 1200;
+  const startTime = performance.now();
+  function step(now) {
+    const t = Math.min((now - startTime) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    speedoCurrent = start + diff * ease;
+    drawSpeedometer(speedoCurrent);
+    document.getElementById('gauge-percent').textContent = Math.round(speedoCurrent);
+    if (t < 1) speedoRAF = requestAnimationFrame(step);
+  }
+  speedoRAF = requestAnimationFrame(step);
+}
+
+/* ── AI PREDICTOR DOM ── */
+function updatePredictor() {
+  const income = +document.getElementById('income').value;
+  const existingEmi = +document.getElementById('existing-emi').value;
+  const creditScore = +document.getElementById('credit-score').value;
+  const empTenure = +document.getElementById('emp-tenure').value;
+  const loanAmount = +document.getElementById('loan-amount-pred').value;
+
+  document.getElementById('income-val').textContent = formatINR(income);
+  document.getElementById('emi-val').textContent = formatINR(existingEmi);
+  document.getElementById('credit-val').textContent = creditScore;
+  document.getElementById('tenure-val').textContent = empTenure;
+  document.getElementById('loan-amt-val').textContent = formatINR(loanAmount);
+
+  const prob = computeApprovalProbability(income, existingEmi, creditScore, empTenure, loanAmount);
+  animateSpeedometer(prob);
+
+  const status = getApprovalStatus(prob);
+  const statusEl = document.getElementById('approval-status');
+  statusEl.textContent = status.label;
+  statusEl.style.color = status.color;
+  statusEl.style.background = status.bg;
+
+  document.getElementById('roadmap-text').textContent =
+    getAIRoadmap(prob, income, existingEmi, creditScore, loanAmount);
+}
+// Init speedometer on load
+window.addEventListener('load', () => {
+  drawSpeedometer(0);
+  setTimeout(() => updatePredictor(), 400);
+});
+
+/* ── SIMULATOR DOM ── */
+function updateSimulator() {
+  const loanAmt = +document.getElementById('sim-loan').value;
+  const rate = +document.getElementById('sim-rate').value;
+  const tenure = +document.getElementById('sim-tenure').value;
+  const income = +document.getElementById('sim-income').value;
+
+  document.getElementById('sim-loan-val').textContent = formatINR(loanAmt);
+  document.getElementById('sim-rate-val').textContent = rate.toFixed(2);
+  document.getElementById('sim-tenure-val').textContent = tenure;
+  document.getElementById('sim-income-val').textContent = formatINR(income);
+
+  const emi = calculateEMI(loanAmt, rate, tenure);
+  const totalInterest = calculateTotalInterest(loanAmt, rate, tenure);
+
+  document.getElementById('sim-emi').textContent = '₹' + emi.toLocaleString('en-IN');
+  document.getElementById('sim-breakdown').textContent =
+    `₹${formatINR(loanAmt)} @ ${rate}% for ${tenure} months`;
+  document.getElementById('sim-interest').textContent = '₹' + totalInterest.toLocaleString('en-IN');
+
+  // Probability based on FOIR
+  const foir = emi / income;
+  let prob;
+  if (foir <= 0.25) prob = 88;
+  else if (foir <= 0.35) prob = 74;
+  else if (foir <= 0.45) prob = 58;
+  else if (foir <= 0.55) prob = 42;
+  else prob = 24;
+
+  document.getElementById('sim-prob').textContent = prob + '%';
+  document.getElementById('sim-bar').style.width = prob + '%';
+
+  const advice = foir > 0.50
+    ? `⚠️ FOIR of ${(foir*100).toFixed(0)}% is too high. Reduce loan amount or increase tenure.`
+    : foir > 0.40
+    ? `🟡 FOIR of ${(foir*100).toFixed(0)}% is acceptable but elevated. Consider longer tenure.`
+    : `✅ Healthy FOIR of ${(foir*100).toFixed(0)}%. Strong approval probability.`;
+  document.getElementById('sim-advice').innerHTML = advice;
+}
+updateSimulator();
+
+/* ── EXPENSE TRACKER ── */
+const expenses = [];
+let expenseChart;
+
+function initExpenseChart() {
+  const ctx = document.getElementById('expenseChart').getContext('2d');
+  expenseChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Essential', 'Luxury', 'EMI/Debt', 'Food', 'Entertainment', 'Travel'],
+      datasets: [{
+        data: [0,0,0,0,0,0],
+        backgroundColor: ['#002366','#D4AF37','#c0392b','#27ae60','#8e44ad','#2980b9'],
+        borderWidth: 0, hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { family: 'Montserrat', size: 11 }, padding: 16 } },
+        tooltip: { callbacks: { label: (ctx) => ` ₹${ctx.parsed.toLocaleString('en-IN')}` } }
+      }
+    }
+  });
+}
+
+let activeTab = 'all';
+
+function filterExpenses(cat) {
+  activeTab = cat;
+  document.querySelectorAll('.exp-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  renderExpenseList();
+}
+
+function renderExpenseList() {
+  const listEl = document.getElementById('expense-list');
+  listEl.innerHTML = '';
+  const filtered = activeTab === 'all' ? expenses : expenses.filter(e => e.category === activeTab);
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="font-size:12px;color:var(--slate);padding:14px;text-align:center;">No expenses in this category yet.</div>`;
+    return;
+  }
+  filtered.slice().reverse().forEach(e => {
+    const item = document.createElement('div');
+    item.className = 'expense-item' + (e.risk !== 'low' ? ' warning' : '');
+    item.innerHTML = `<span>${e.name} <small style="color:var(--slate)">(${e.category})</small></span><span class="expense-amount">₹${e.amount.toLocaleString('en-IN')}</span>`;
+    listEl.appendChild(item);
+  });
+}
+
+function addExpense() {
+  const name = document.getElementById('exp-name').value.trim();
+  const amount = +document.getElementById('exp-amount').value;
+  const category = document.getElementById('exp-category').value;
+  if (!name || !amount) return;
+
+  const income = +document.getElementById('income').value || 75000;
+  const risk = classifyExpenseRisk(category, amount, income);
+  expenses.push({ name, amount, category, risk: risk.risk });
+
+  const warningEl = document.getElementById('ai-expense-warning');
+  if (risk.msg) {
+    warningEl.innerHTML = risk.msg;
+    warningEl.style.display = 'block';
+  } else {
+    warningEl.style.display = 'none';
+  }
+
+  // Update chart
+  const catMap = { essential:0, luxury:1, emi:2, food:3, entertainment:4, travel:5 };
+  const idx = catMap[category];
+  expenseChart.data.datasets[0].data[idx] += amount;
+  expenseChart.update('active');
+
+  renderExpenseList();
+  document.getElementById('exp-name').value = '';
+  document.getElementById('exp-amount').value = '';
+}
+
+initExpenseChart();
+
+/* ── DOCUMENT VAULT ── */
+const vaultDocs = [
+  { name: 'Aadhaar Card', icon: '🪪', required: true },
+  { name: 'PAN Card', icon: '📋', required: true },
+  { name: 'Salary Slips (3 months)', icon: '💼', required: true },
+  { name: 'Bank Statement (6 months)', icon: '🏦', required: true },
+  { name: 'Form 16 / ITR', icon: '📑', required: true },
+  { name: 'Address Proof', icon: '📮', required: true },
+];
+
+const vaultGrid = document.querySelector('.vault-grid');
+vaultDocs.forEach((doc, i) => {
+  const el = document.createElement('div');
+  el.className = 'doc-item';
+  el.innerHTML = `
+    <div class="doc-status" id="ds-${i}">📎</div>
+    <div class="doc-name">${doc.icon} ${doc.name}</div>
+    <div class="doc-scan-bar"><div class="doc-scan-fill" id="df-${i}"></div></div>
+    <div class="doc-result" id="dr-${i}">Click to scan document</div>
+    <input type="file" style="display:none" id="dfu-${i}" onchange="scanDocument(${i})"/>
+  `;
+  el.onclick = () => document.getElementById('dfu-'+i).click();
+  vaultGrid.appendChild(el);
+});
+
+function scanDocument(i) {
+  const ds = document.getElementById('ds-'+i);
+  const df = document.getElementById('df-'+i);
+  const dr = document.getElementById('dr-'+i);
+  ds.className = 'doc-status scanning';
+  ds.textContent = '⏳';
+  dr.textContent = 'Scanning…';
+  df.style.width = '0%';
+
+  setTimeout(() => { df.style.width = '60%'; }, 100);
+  setTimeout(() => { df.style.width = '100%'; }, 800);
+  setTimeout(() => {
+    const pass = Math.random() > 0.15;
+    ds.className = 'doc-status ' + (pass ? 'success' : 'fail');
+    ds.textContent = pass ? '✅' : '❌';
+    if (pass) {
+      dr.innerHTML = '<strong style="color:#1a7a4a;letter-spacing:1px;">DOCUMENTS RECEIVED.</strong> We have sent these documents to our branch manager; we will review and get back to you within 2–3 business days.';
+    } else {
+      dr.textContent = 'Issue detected — Re-upload required';
+    }
+    dr.style.color = pass ? '#1a7a4a' : '#c0392b';
+  }, 2000);
+}
+
+/* ── SPLINE: load script after page load, then smart show/hide container ── */
+window.addEventListener('load', function() {
+  // Step 1: inject the Spline module script AFTER everything else has loaded
+  const splineScript = document.createElement('script');
+  splineScript.type = 'module';
+  splineScript.src = 'https://unpkg.com/@splinetool/viewer@1.12.73/build/spline-viewer.js';
+
+  splineScript.onload = function() {
+    // Step 2: only set up the observer once the Spline module is ready
+    const container = document.getElementById('splineContainer');
+    const placeholder = document.getElementById('splinePlaceholder');
+    let splineLoaded = false;
+    let splineEl = null;
+
+    const splineObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !splineLoaded) {
+          // First time in view: create and inject viewer, show container
+          splineLoaded = true;
+          requestAnimationFrame(() => {
+            placeholder.style.display = 'none';
+            splineEl = document.createElement('spline-viewer');
+            splineEl.setAttribute('url', 'https://prod.spline.design/daEWW9WI3fREkwoZ/scene.splinecode');
+            splineEl.style.cssText = 'width:100%;height:100%;min-height:600px;display:block;transform:translateZ(0);';
+            container.appendChild(splineEl);
+            container.style.display = 'flex';
+          });
+        } else if (!entry.isIntersecting && splineLoaded) {
+          // Scrolled away: hide the ENTIRE container — zero GPU paint
+          requestAnimationFrame(() => { container.style.display = 'none'; });
+        } else if (entry.isIntersecting && splineLoaded) {
+          // Back in view: restore container
+          requestAnimationFrame(() => { container.style.display = 'flex'; });
+        }
+      });
+    // Observe the whole #home section so hiding triggers as soon as hero leaves viewport
+    }, { threshold: 0, rootMargin: '0px 0px 0px 0px' });
+
+    splineObserver.observe(document.getElementById('home'));
+  };
+
+  document.head.appendChild(splineScript);
+});
+
+/* ── SCROLL PERFORMANCE: disable hover effects while scrolling ── */
+let scrollTimer;
+window.addEventListener('scroll', function() {
+  document.body.classList.add('is-scrolling');
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(function() {
+    document.body.classList.remove('is-scrolling');
+  }, 120);
+}, { passive: true });
+
+/* ── SCROLL REVEAL (rAF debounced for 60fps) ── */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      requestAnimationFrame(() => {
+        e.target.classList.add('visible');
+        revealObserver.unobserve(e.target); // stop watching once revealed
+      });
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.section-header, .predictor-card, .loan-card, .simulator-panel, .emi-result-panel, .doc-item').forEach((el, i) => {
+  el.classList.add('reveal');
+  if (i % 3 === 1) el.classList.add('reveal-delay-1');
+  if (i % 3 === 2) el.classList.add('reveal-delay-2');
+  revealObserver.observe(el);
+});
+
+/* ── CHATBOT ── */
+function toggleChat() {
+  const win = document.getElementById('chatWindow');
+  win.classList.toggle('open');
+}
+function addChatMsg(text, role) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+  div.innerHTML = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function chatSend(msg) {
+  const input = document.getElementById('chatInput');
+  const query = msg || input.value.trim();
+  if (!query) return;
+  addChatMsg(query, 'user');
+  input.value = '';
+  setTimeout(() => addChatMsg(getChatResponse(query), 'bot'), 400);
+}
+</script>
+</body>
+</html>
